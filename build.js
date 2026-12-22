@@ -86,6 +86,55 @@ const cut = html.indexOf('class="facts"');
 html = html.slice(0, cut) + html.slice(cut).replace(/<img /g, '<img loading="lazy" decoding="async" ');
 if (/\{\{|sc-(for|if)|_blob/.test(html)) throw new Error('something was left over');
 
+// Questions open and close with their own few lines of script, so the admin panel can add and remove them.
+const own = new Set();
+html = html.replace(/<div class="fq">[\s\S]*?<\/p><\/div><\/div><\/div>/g, (q) => q.replace(/ data-b="(\d+)"/g, (m, id) => { own.add(+id); return ''; }));
+for (const list of [binds, hooks]) for (let i = list.length - 1; i >= 0; i--) if (own.has(list[i][0])) list.splice(i, 1);
+
+// edit.html is the same page with a slot for every text that can be changed in the admin panel
+// (AI site), and edit.json holds the texts as they are now. The sparkbetatech.com app joins the two.
+const texts = {}, blocks = {}; let tpl = html;
+const plain = (t) => t.replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+const put = (key, v) => { const k = key.split('.'), last = k.pop(); k.reduce((o, x) => (o[x] ??= {}), texts)[last] = v; };
+const slot = (key, find, from = 0) => {
+  const re = new RegExp(find.source, 'dg'); re.lastIndex = from;
+  const m = re.exec(tpl); if (!m) throw new Error('no text for ' + key);
+  put(key, plain(m[1])); const [a, b] = m.indices[1];
+  tpl = tpl.slice(0, a) + `{{@${key}}}` + tpl.slice(b);
+};
+const after = (mark) => { const i = tpl.indexOf(mark); if (i < 0) throw new Error('no ' + mark); return i; };
+const words = [...tpl.match(/<h1>([\s\S]*?)<\/h1>/)[1].matchAll(/<span class="wd[^>]*>([^<]*)<\/span>/g)].map((m) => m[1]);
+put('top.headline', plain(words.join(' ')));
+tpl = tpl.replace(/<h1>[\s\S]*?<\/h1>/, '<h1>{{@top.headline}}</h1>');
+blocks.word = '<span class="wd{{c}}" style="--i:{{i}}">{{w}}</span>';
+slot('top.text', /<p class="lead">([^<]*)</, after('<h1>'));
+slot('top.button', /<div class="cta"><a[^>]*>([^<]*)</);
+slot('top.button2', /<div class="cta"><a[^>]*>[^<]*<\/a><a[^>]*>([^<]*)</);
+if (tpl.split(texts.top.button).length !== 3) throw new Error('the button text should be left twice');
+tpl = tpl.replaceAll(texts.top.button, '{{@top.button}}');
+for (let i = 1; i <= 4; i++) { const at = after('class="facts"'); slot(`facts.n${i}`, /<div><b>([^<{]*)</, at); slot(`facts.l${i}`, /<span>([^<{]*)</, at); }
+for (const [key, mark] of [['ai', 'id="ai"'], ['apps', 'id="apps"'], ['saas', 'id="saas"'], ['steps', 'class="hd c4"']]) { slot(`titles.${key}.title`, /<h2>([^<]*)</, after(mark)); slot(`titles.${key}.text`, /<p>([^<]*)</, after(mark)); }
+slot('titles.work.title', /<h2>([^<]*)</, after('id="work"'));
+slot('titles.faq.title', /<h2>([^<]*)</, after('id="faq"'));
+slot('titles.end.title', /<h2>([^<]*)</, after('class="endhd"'));
+slot('titles.end.text', /<p class="lead">([^<]*)</, after('class="endhd"'));
+for (let i = 1; i <= 6; i++) { slot(`services.s${i}.title`, /<\/div><h3>([^<{]*)</, after('class="grid"')); slot(`services.s${i}.text`, /<h3>\{\{@[^}]*\}\}<\/h3><p>([^<{]*)</, after('class="grid"')); }
+for (let i = 1; i <= 4; i++) { slot(`steps.s${i}.title`, /<b class="n">\d<\/b><h3>([^<{]*)</, after('class="steps"')); slot(`steps.s${i}.text`, /<h3>\{\{@[^}]*\}\}<\/h3><p>([^<{]*)</, after('class="steps"')); }
+const list = (key, find, names) => {
+  const all = [...tpl.matchAll(find)]; if (!all.length) throw new Error('no list ' + key);
+  put(key, all.map((m) => Object.fromEntries(names.map((n, i) => [n, plain(m[i + 1])]))));
+  const [a, z] = [all[0].index, all.at(-1).index + all.at(-1)[0].length];
+  tpl = tpl.slice(0, a) + `{{@${key}}}` + tpl.slice(z); return all.map((m) => m[0]);
+};
+const q = list('faqs', /<div class="fq">[\s\S]*?<span><span>([^<]*)<[\s\S]*?<p><span>([^<]*)<[\s\S]*?<\/div><\/div><\/div>/g, ['question', 'answer']);
+blocks.faq = q[1].replace(texts.faqs[1].question, '{{question}}').replace(texts.faqs[1].answer, '{{answer}}');
+const quotes = list('reviews', /<figure><blockquote>“([^<]*)”<\/blockquote><figcaption>([^<]*)<\/figcaption><\/figure>/g, ['quote', 'who']);
+blocks.review = '<figure><blockquote>“{{quote}}”</blockquote><figcaption>{{who}}</figcaption></figure>';
+tpl = tpl.replace(/href="tel:[^"]*"/, 'href="tel:{{@tel}}"');
+slot('contact.phone', /<small>Prefer to talk\?<\/small><b class="num">([^<]*)</);
+slot('contact.address', /<footer[\s\S]*?<span>([^<]*)</);
+put('seo.title', plain(title)); put('seo.description', plain(desc)); put('seo.image', '');
+
 const runtime = `(function(){
 var B=${JSON.stringify(binds)},H=${JSON.stringify(hooks)},E={},opened=Date.now();
 document.querySelectorAll('[data-b]').forEach(function(e){E[e.dataset.b]=e});
@@ -98,18 +147,23 @@ async function sendLead(e,done){e.preventDefault();var f=e.target,b=f.querySelec
 var d=Object.fromEntries(new FormData(f)),u={};new URLSearchParams(location.search).forEach(function(v,k){if(/^(utm_\\w+|gclid|fbclid)$/.test(k))u[k.slice(0,40)]=v.slice(0,300)});
 d.took=Date.now()-opened;d.referrer=document.referrer.slice(0,500);if(Object.keys(u).length)d.utm=u;
 try{var r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});if(r.ok)done();else{var j=await r.json().catch(function(){return{}});say.textContent=j.message||'That did not go through. Please try again, or call us.'}}
-catch(x){say.textContent='No connection. Please try again, or call us.'}b.disabled=false}
+catch(x){say.textContent='No connection. Please try again, or call us.'}b.disabled=false;if(say.textContent)say.scrollIntoView({block:'center',behavior:'smooth'})}
 var app=new (${js})({}),F=app.renderVals();
 V=F;H.forEach(function(h){var e=E[h[0]];if(h[1]==='ref')get(F,h[2])(e);else e.addEventListener(h[1],function(x){get(V,h[2])(x)})});
 draw();app.componentDidMount();
+document.querySelectorAll('.fq button').forEach(function(b){b.addEventListener('click',function(){var on=b.getAttribute('aria-expanded')!=='true';document.querySelectorAll('.fq').forEach(function(q){var me=on&&q.contains(b);q.querySelector('button').setAttribute('aria-expanded',me);q.querySelector('.pl').classList.toggle('cur',me);q.querySelector('.fa').style.gridTemplateRows=me?'1fr':'0fr'})})});
 })();`;
 new Function(runtime); // stops here if the script has a mistake
 
 ld['@graph'][0].url = 'https://sparkbetatech.com/'; ld['@graph'][0].logo = URL_ + 'icon-512.png';
 const more = `@font-face{font-family:Geist;src:url(/font/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}.sb [id]{scroll-margin-top:76px}.if{display:contents}.if[hidden]{display:none}.bf{scroll-margin:96px 0 24px}.hpt{position:absolute;left:-9999px}.err{color:#a3203f!important;font-size:15px}.err:empty{display:none}.sb .btn:disabled{opacity:.6;cursor:wait}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
-const head = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${URL_}"><meta property="og:type" content="website"><meta property="og:url" content="${URL_}"><meta property="og:site_name" content="SparkBeta Tech"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${URL_}share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-512.png"><link rel="preload" href="/font/geist.woff2" as="font" type="font/woff2" crossorigin><style>${more}${css.trim()}</style><script type="application/ld+json">${JSON.stringify(ld)}</script></head>`;
+const makeHead = (title, desc, image, data) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${URL_}"><meta property="og:type" content="website"><meta property="og:url" content="${URL_}"><meta property="og:site_name" content="SparkBeta Tech"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-512.png"><link rel="preload" href="/font/geist.woff2" as="font" type="font/woff2" crossorigin><style>${more}${css.trim()}</style><script type="application/ld+json">${data}</script></head>`;
+const head = makeHead(title, desc, URL_ + 'share.jpg', JSON.stringify(ld));
 fs.mkdirSync('site', { recursive: true });
+fs.mkdirSync('edit', { recursive: true });
 fs.writeFileSync('site/index.html', `${head}<body>${html}<script>${runtime}</script></body></html>`);
+fs.writeFileSync('edit/edit.html', `${makeHead('{{@seo.title}}', '{{@seo.description}}', '{{@image}}', '{{@ld}}')}<body>${tpl}<script>${runtime}</script></body></html>`);
+fs.writeFileSync('edit/edit.json', JSON.stringify({ texts, blocks, ld, image: URL_ + 'share.jpg' }, null, 1));
 fs.writeFileSync('site/404.html', `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Page not found | SparkBeta Tech</title><body style="font:18px/1.5 Arial,sans-serif;max-width:520px;margin:15vh auto;padding:0 20px"><h1>Page not found</h1><p>This address does not exist.</p><p><a href="/">Go to the homepage</a></p></body></html>`);
 fs.writeFileSync('site/robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${URL_}sitemap.xml\n`);
 fs.writeFileSync('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${URL_}</loc></url></urlset>\n`);

@@ -1,0 +1,242 @@
+{
+ "texts": {
+  "top": {
+   "headline": "AI that runs your business 24/7 Free!",
+   "text": "Your AI plan is free. Then we design, build and run your AI agents, SaaS and mobile apps.",
+   "button": "Get my free AI plan",
+   "button2": "See live projects"
+  },
+  "facts": {
+   "n1": "54",
+   "l1": "people in one team",
+   "n2": "27",
+   "l2": "technologies in use",
+   "n3": "11",
+   "l3": "services under one roof",
+   "n4": "24/7",
+   "l4": "design and development"
+  },
+  "titles": {
+   "ai": {
+    "title": "AI agents that finish the job",
+    "text": "Six AI development services, built around the work your team repeats every day."
+   },
+   "apps": {
+    "title": "Mobile apps people open daily",
+    "text": "iPhone and Android app development, with AI where it saves your customer a step."
+   },
+   "saas": {
+    "title": "Build the SaaS people pay for",
+    "text": "Full SaaS development, from first screen to first invoice, with AI built in."
+   },
+   "steps": {
+    "title": "From first call to live product",
+    "text": "You see it working on your own data before the full build."
+   },
+   "work": {
+    "title": "Live projects you can try today"
+   },
+   "faq": {
+    "title": "Straight answers before you call"
+   },
+   "end": {
+    "title": "Hand us the work your team dreads",
+    "text": "Describe it in plain words. Your free AI plan shows what to build first and what to leave alone."
+   }
+  },
+  "services": {
+   "s1": {
+    "title": "Custom AI agents",
+    "text": "They answer customers, check your systems and finish the task, day or night."
+   },
+   "s2": {
+    "title": "AI voice agents",
+    "text": "They pick up on the first ring, book the visit and write up the call for your team."
+   },
+   "s3": {
+    "title": "AI workflow automation",
+    "text": "Invoices, reports and follow-ups move between your tools without the retyping."
+   },
+   "s4": {
+    "title": "AI features for your product",
+    "text": "Search, drafting and answers inside the software your users already pay for."
+   },
+   "s5": {
+    "title": "AI integration with your tools",
+    "text": "AI works from your own files, CRM and database through the MCP standard."
+   },
+   "s6": {
+    "title": "AI video ads",
+    "text": "Product ads and demos made with AI, then finished by editors in our own studio."
+   }
+  },
+  "steps": {
+   "s1": {
+    "title": "Understand",
+    "text": "We sit with the people who do the work and find the slowest step."
+   },
+   "s2": {
+    "title": "Prove",
+    "text": "You test a small version on real examples before we go further."
+   },
+   "s3": {
+    "title": "Build",
+    "text": "We connect it to your systems. Your people approve what matters."
+   },
+   "s4": {
+    "title": "Run",
+    "text": "We watch it, fix it and keep improving it long after launch."
+   }
+  },
+  "faqs": [
+   {
+    "question": "How much does it cost to build an AI agent?",
+    "answer": "It depends on how many systems it touches and how much it may do alone. We test a small version first, then give you a price range before the full build."
+   },
+   {
+    "question": "What can an AI agent do for my business?",
+    "answer": "It can answer customers, look up orders, take bookings, read invoices and update your tools. Anything unusual goes to a person."
+   },
+   {
+    "question": "Will it work with the tools we already use?",
+    "answer": "In most cases, yes. We connect AI to your email, CRM, calendar, files and database, and we check each connection before we build."
+   },
+   {
+    "question": "Who owns the app and the code?",
+    "answer": "You do. The product and its source code belong to your company."
+   },
+   {
+    "question": "Will you sign a confidentiality agreement?",
+    "answer": "Yes. We sign one before you share anything sensitive."
+   },
+   {
+    "question": "Can the fee depend on the result?",
+    "answer": "Yes. With Results as a Service we agree on one number, measure where you start, and your fee follows the result."
+   },
+   {
+    "question": "Do you look after it once it is live?",
+    "answer": "Yes. We watch it, fix it and keep improving it after launch."
+   }
+  ],
+  "reviews": [
+   {
+    "quote": "Great communication, timeliness, overall, very pleased with the experience!",
+    "who": "Creator client, weekly Instagram reels"
+   },
+   {
+    "quote": "Ads are live and we had a great experience.",
+    "who": "Brand client, AI video ads for Meta"
+   },
+   {
+    "quote": "Easy to work with and very responsive.",
+    "who": "Education client, interview video edit"
+   }
+  ],
+  "contact": {
+   "phone": "+91 90333 53835",
+   "address": "609-610, Cyber City, Utran, Surat, India"
+  },
+  "seo": {
+   "title": "AI Agent, SaaS & App Development Company | SparkBeta Tech",
+   "description": "SparkBeta Tech builds custom AI agents, voice agents, SaaS products and mobile apps. Try a small version on your own data before the full build.",
+   "image": ""
+  }
+ },
+ "blocks": {
+  "word": "<span class=\"wd{{c}}\" style=\"--i:{{i}}\">{{w}}</span>",
+  "faq": "<div class=\"fq\"><button aria-expanded=\"false\"><span><span>{{question}}</span></span><span class=\"pl \"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></span></button><div class=\"fa\" style=\"grid-template-rows:0fr\"><div><p><span>{{answer}}</span></p></div></div></div>",
+  "review": "<figure><blockquote>“{{quote}}”</blockquote><figcaption>{{who}}</figcaption></figure>"
+ },
+ "ld": {
+  "@context": "https://schema.org",
+  "@graph": [
+   {
+    "@type": "Organization",
+    "name": "SparkBeta Tech",
+    "description": "SparkBeta Tech builds custom AI agents, voice agents, SaaS products and mobile apps. Try a small version on your own data before the full build.",
+    "telephone": "+919033353835",
+    "address": {
+     "@type": "PostalAddress",
+     "streetAddress": "609-610, Cyber City, Utran",
+     "addressLocality": "Surat",
+     "addressRegion": "Gujarat",
+     "addressCountry": "IN"
+    },
+    "numberOfEmployees": 54,
+    "knowsAbout": [
+     "AI agent development",
+     "AI voice agents",
+     "AI workflow automation",
+     "AI integration",
+     "SaaS development",
+     "Mobile app development",
+     "AI video ads"
+    ],
+    "url": "https://sparkbetatech.com/",
+    "logo": "https://ai.sparkbetatech.com/icon-512.png"
+   },
+   {
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "How much does it cost to build an AI agent?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "It depends on how many systems it touches and how much it may do alone. We test a small version first, then give you a price range before the full build."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "What can an AI agent do for my business?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "It can answer customers, look up orders, take bookings, read invoices and update your tools. Anything unusual goes to a person."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Will it work with the tools we already use?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "In most cases, yes. We connect AI to your email, CRM, calendar, files and database, and we check each connection before we build."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Who owns the app and the code?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "You do. The product and its source code belong to your company."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Will you sign a confidentiality agreement?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We sign one before you share anything sensitive."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Can the fee depend on the result?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. With Results as a Service we agree on one number, measure where you start, and your fee follows the result."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Do you look after it once it is live?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We watch it, fix it and keep improving it after launch."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "image": "https://ai.sparkbetatech.com/share.jpg"
+}
